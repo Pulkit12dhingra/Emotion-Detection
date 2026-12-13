@@ -1,5 +1,6 @@
 import os
 import cv2
+from face_roi import extract_face_roi
 import numpy as np
 from keras.models import model_from_json
 from keras.preprocessing import image
@@ -35,7 +36,9 @@ def gen():
 
         for (x, y, w, h) in faces_detected:
             cv2.rectangle(test_img, (x, y), (x + w, y + h), (255, 0, 0), thickness=7)
-            roi_gray = gray_img[y:y + w, x:x + h]  # cropping region of interest i.e. face area from  image
+            roi_gray = extract_face_roi(gray_img, x, y, w, h)
+            if roi_gray is None:
+                continue
             roi_gray = cv2.resize(roi_gray, (48, 48))
             img_pixels = image.img_to_array(roi_gray)
             img_pixels = np.expand_dims(img_pixels, axis=0)
